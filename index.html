@@ -184,9 +184,8 @@
   </div>
 
   <script>
-    var SHARE_ROOM_KEY = 'onbit_youth_shared_room_v1';
     var LOCAL_KEY = 'onbit_youth_local_state_v1';
-    var CLOUD_STORE_URL = 'https://api.npoint.io/bins/' + SHARE_ROOM_KEY;
+    var CLOUD_STORE_URL = 'https://api.npoint.io/218d35fc24df132ec56f';
 
     var DEFAULT_STATE = {
       members: [
@@ -266,6 +265,7 @@
 
     function applyRemoteData(remoteData, forceRender) {
       if (!remoteData || typeof remoteData !== 'object') return;
+      if (!Array.isArray(remoteData.members)) return;
       var normalized = normalizeState(remoteData);
       var incomingJson = JSON.stringify(normalized);
       if (incomingJson === lastSyncedJson) {
@@ -287,14 +287,14 @@
         cache: 'no-store'
       })
       .then(function(res) {
-        if (res.status === 404) {
-          return pushToCloud(false);
-        }
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
       })
       .then(function(data) {
         if (data && typeof data === 'object') {
+          if (!Array.isArray(data.members)) {
+            return pushToCloud(false);
+          }
           applyRemoteData(data, !silent);
         }
       })
